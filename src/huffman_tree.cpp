@@ -8,12 +8,30 @@
 
 namespace huffman {
 
+namespace {
+
 struct NodeCompare {
 	bool operator()(const std::shared_ptr<HuffmanNode>& p1,
 		const std::shared_ptr<HuffmanNode>& p2) const {
 		return p1->frequency > p2->frequency;
 	}
 };
+
+void generateCode(const HuffmanNode* node, std::string code,
+	std::array < std::string, BYTE_VALUE_COUNT>& code_table) {
+	if (node == nullptr) {
+		return;
+	}
+	if (node->isleaf()) {
+		// 判断code.empty()是为了处理只有一种字符的特殊情况
+		code_table[node->byte] = code.empty() ? "0" : code;
+		return;
+	}
+	generateCode(node->left.get(), code + "0", code_table);
+	generateCode(node->right.get(), code + "1", code_table);
+}  
+
+}
 
 void HuffmanTree::build(const std::array<std::uint64_t, BYTE_VALUE_COUNT>& frequencies)
 {
@@ -54,6 +72,13 @@ void HuffmanTree::build(const std::array<std::uint64_t, BYTE_VALUE_COUNT>& frequ
 const HuffmanNode* HuffmanTree::getRoot() const
 {
 	return root_.get();
+}
+
+std::array<std::string, BYTE_VALUE_COUNT> HuffmanTree::generateCodeTable() const
+{
+	std::array<std::string, BYTE_VALUE_COUNT> code_table{};
+	generateCode(root_.get(), "", code_table);
+	return code_table;
 }
 
 

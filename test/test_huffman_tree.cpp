@@ -19,6 +19,13 @@ int main()
     assert(tree.getRoot() != nullptr);
     assert(tree.getRoot()->frequency == 10);
 
+    auto codes = tree.generateCodeTable();
+
+    assert(codes['A'].size() == 3);
+    assert(codes['B'].size() == 3);
+    assert(codes['C'].size() == 2);
+    assert(codes['D'].size() == 1);
+
     // ²âÊÔµ¥½ÚµãÊ÷
     frequencies.fill(0);
     frequencies['A'] = 5;
