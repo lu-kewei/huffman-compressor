@@ -5,7 +5,7 @@
 
 namespace huffman {
 
-std::array<std::uint64_t, FileCompressor::BYTE_VALUE_COUNT>
+std::array<std::uint64_t, BYTE_VALUE_COUNT>
 FileCompressor::countFrequency(const std::string& file_path)
 {
     std::ifstream file(file_path, std::ios::binary);

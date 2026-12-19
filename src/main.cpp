@@ -1,6 +1,7 @@
 #include <exception>
 #include <iostream>
 
+#include "constants.h"
 #include "file_compressor.h"
 
 int main(int argc, char* argv[])
@@ -13,7 +14,7 @@ int main(int argc, char* argv[])
     try {
         auto frequencies = huffman::FileCompressor::countFrequency(argv[1]);
 
-        for (int i = 0; i < huffman::FileCompressor::BYTE_VALUE_COUNT; ++i) {
+        for (int i = 0; i < huffman::BYTE_VALUE_COUNT; ++i) {
             if (frequencies[i] > 0) {
                 std::cout << i << ": " << frequencies[i] << '\n';
             }
