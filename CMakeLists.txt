@@ -16,7 +16,7 @@ add_executable(huffman
     "include/huffman_node.h"
     "include/huffman_tree.h"
     "include/bit_writer.h"
-)
+ "include/bit_reader.h" "src/bit_reader.cpp")
 
 target_include_directories(huffman PRIVATE include)
 
@@ -35,3 +35,12 @@ add_executable(test_bit_writer
 )
 
 target_include_directories(test_bit_writer PRIVATE include)
+
+# 构建位写入器和读入器测试程序
+add_executable(test_bit_stream
+    test/test_bit_stream.cpp
+    src/bit_writer.cpp
+    src/bit_reader.cpp
+)
+
+target_include_directories(test_bit_stream PRIVATE include)

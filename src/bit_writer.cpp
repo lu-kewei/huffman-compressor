@@ -1,5 +1,6 @@
 #include "bit_writer.h"
 
+#include<ostream>
 #include <stdexcept>
 
 namespace huffman{
