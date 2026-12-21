@@ -152,10 +152,15 @@ void HuffmanTree::serialize(BitWriter& writer) const
 
 void HuffmanTree::deserialize(BitReader& reader)
 {
-	
-	
-	
+	// 处理空树
+	if (!readRequiredBit(reader)) {
+		root_.reset();
+		return;
+	}
+	// 增加代码的壮健性，防止有重复出现的节点
+	std::array<bool, BYTE_VALUE_COUNT> seen{};
 
+	root_ = deserializeNode(reader, seen, 0);
 }
 
 

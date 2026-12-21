@@ -11,12 +11,14 @@ add_executable(huffman
     "src/file_compressor.cpp"
     "src/huffman_tree.cpp"
     "src/bit_writer.cpp"
+    "src/bit_reader.cpp"
     "include/constants.h"
     "include/file_compressor.h"
     "include/huffman_node.h"
     "include/huffman_tree.h"
     "include/bit_writer.h"
- "include/bit_reader.h" "src/bit_reader.cpp")
+    "include/bit_reader.h" 
+)
 
 target_include_directories(huffman PRIVATE include)
 
