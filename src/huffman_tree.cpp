@@ -2,6 +2,7 @@
 
 #include <memory>
 #include <queue>
+#include <stdexcept>
 #include <vector>
 
 #include "huffman_node.h"
@@ -31,6 +32,66 @@ void generateCode(const HuffmanNode* node, std::string code,
 	generateCode(node->right.get(), code + "1", code_table);
 }  
 
+void serializeNode(const HuffmanNode* node, BitWriter& writer)
+{
+	if (node->isleaf()) {
+		// 写入叶节点标记
+		writer.writeBit(1);
+		for (int i = 7; i >= 0; --i) {
+			writer.writeBit((node->byte >> i) & 1);
+		}
+		return;
+	}
+	// 写入内部节点标记
+	writer.writeBit(0);
+	serializeNode(node->left.get(), writer);
+	serializeNode(node->right.get(), writer);
+}
+
+bool readRequiredBit(BitReader& reader) {
+	bool bit;
+	if (!reader.readBit(bit)) {
+		throw std::runtime_error("Incomplete Huffman tree data");
+	}
+	return bit;
+}
+
+std::shared_ptr<HuffmanNode> deserializeNode(
+	BitReader& reader,
+	std::array<bool, BYTE_VALUE_COUNT>& seen,
+	int depth)
+{
+	// 检查树的深度
+	if (depth >= BYTE_VALUE_COUNT) {
+		throw std::runtime_error("Invalid Huffman tree depth");
+	}
+
+	bool is_leaf = readRequiredBit(reader);
+
+	if (is_leaf) {
+		unsigned char byte = 0;
+
+		for (int i = 0; i < 8; ++i) {
+			byte <<= 1;
+			byte |= readRequiredBit(reader);
+		}
+
+		// 检查是否存在重复字节
+		if (seen[byte]) {
+			throw std::runtime_error("Duplicate Huffman leaf");
+		}
+
+		seen[byte] = true;
+
+		return std::make_shared<HuffmanNode>(byte, 0);
+	}
+
+	// 恢复内部节点
+	auto left = deserializeNode(reader, seen, depth + 1);
+	auto right = deserializeNode(reader, seen, depth + 1);
+
+	return std::make_shared<HuffmanNode>(left, right);
+}
 }
 
 void HuffmanTree::build(const std::array<std::uint64_t, BYTE_VALUE_COUNT>& frequencies)
@@ -79,6 +140,22 @@ std::array<std::string, BYTE_VALUE_COUNT> HuffmanTree::generateCodeTable() const
 	std::array<std::string, BYTE_VALUE_COUNT> code_table{};
 	generateCode(root_.get(), "", code_table);
 	return code_table;
+}
+
+void HuffmanTree::serialize(BitWriter& writer) const
+{
+	writer.writeBit(root_ != nullptr);
+	if (root_) {
+		serializeNode(root_.get(), writer);
+	}
+}
+
+void HuffmanTree::deserialize(BitReader& reader)
+{
+	
+	
+	
+
 }
 
 
